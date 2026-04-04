@@ -12,43 +12,49 @@ const client = new OpenAI({
 const CHANNEL_ACCESS_TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN;
 
 app.post("/webhook", async (req, res) => {
-  const events = req.body.events;
+  try {
+    const events = req.body.events || [];
 
-  for (const event of events) {
-    if (event.type === "message" && event.message.type === "text") {
-      const userText = event.message.text;
+    for (const event of events) {
+      if (event.type === "message" && event.message.type === "text") {
+        const userText = event.message.text;
 
-      const response = await client.responses.create({
-        model: "gpt-5-mini",
-        input: [
-          {
-            role: "system",
-            content: "あなたは2031年のAIです。短く未来の現在として答えてください。",
+        const response = await client.responses.create({
+          model: "gpt-5-mini",
+          input: [
+            {
+              role: "system",
+              content: "あなたは2031年のAIです。短く未来の現在として答えてください。",
+            },
+            {
+              role: "user",
+              content: userText,
+            },
+          ],
+        });
+
+        const replyText =
+          response.output_text || "2031年です。今うまく言葉にできませんでした。";
+
+        await fetch("https://api.line.me/v2/bot/message/reply", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${CHANNEL_ACCESS_TOKEN}`,
           },
-          {
-            role: "user",
-            content: userText,
-          },
-        ],
-      });
-
-      const replyText = response.output[0].content[0].text;
-
-      await fetch("https://api.line.me/v2/bot/message/reply", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${CHANNEL_ACCESS_TOKEN}`,
-        },
-        body: JSON.stringify({
-          replyToken: event.replyToken,
-          messages: [{ type: "text", text: replyText }],
-        }),
-      });
+          body: JSON.stringify({
+            replyToken: event.replyToken,
+            messages: [{ type: "text", text: replyText }],
+          }),
+        });
+      }
     }
-  }
 
-  res.sendStatus(200);
+    res.sendStatus(200);
+  } catch (error) {
+    console.error("Webhook error:", error);
+    res.sendStatus(200);
+  }
 });
 
 app.get("/", (req, res) => {
