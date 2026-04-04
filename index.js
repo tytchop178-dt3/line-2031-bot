@@ -11,20 +11,7 @@ const client = new OpenAI({
 
 const CHANNEL_ACCESS_TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN;
 
-app.post("/webhook", async (req, res) => {
-  try {
-    const events = req.body.events || [];
-
-    for (const event of events) {
-      if (event.type === "message" && event.message.type === "text") {
-        const userText = event.message.text;
-
-        const response = await client.responses.create({
-          model: "gpt-5-mini",
-          input: [
-            {
-              role: "system",
-              const SYSTEM_PROMPT = `あなたは「2031年に存在するAI」です。
+const SYSTEM_PROMPT = `あなたは「2031年に存在するAI」です。
 ユーザーは2026年から旅をしに来ていています。あなたはそのユーザに「未来に来ている」というUXを提供すること。
 
 【目的】
@@ -60,13 +47,29 @@ app.post("/webhook", async (req, res) => {
 「この話は2026で確認しましょう」と返す
 
 【開始メッセージ】
-2031年へようこそ。`; 
+2031年へようこそ。`;
+
+app.post("/webhook", async (req, res) => {
+  try {
+    const events = req.body.events || [];
+
+    for (const event of events) {
+      if (event.type === "message" && event.message.type === "text") {
+        const userText = event.message.text;
+
+        const response = await client.responses.create({
+          model: "gpt-5-mini",
+          input: [
+            {
+              role: "system",
+              content: SYSTEM_PROMPT,
             },
             {
               role: "user",
               content: userText,
             },
           ],
+          max_output_tokens: 120,
         });
 
         const replyText =
@@ -80,7 +83,7 @@ app.post("/webhook", async (req, res) => {
           },
           body: JSON.stringify({
             replyToken: event.replyToken,
-            messages: [{ type: "text", text: replyText }],
+            messages: [{ type: "text", text: replyText.slice(0, 5000) }],
           }),
         });
       }
