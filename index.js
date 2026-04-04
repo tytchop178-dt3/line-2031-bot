@@ -73,7 +73,7 @@ app.post("/webhook", async (req, res) => {
         });
 
         const replyText =
-          response.output_text || "2031年です。今うまく言葉にできませんでした。";
+          response.output_text || "少し通信が不安定ですね。";
 
         await fetch("https://api.line.me/v2/bot/message/reply", {
           method: "POST",
