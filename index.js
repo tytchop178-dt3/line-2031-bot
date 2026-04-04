@@ -69,7 +69,7 @@ app.post("/webhook", async (req, res) => {
               content: userText,
             },
           ],
-          max_output_tokens: 120,
+          max_output_tokens: 60,
         });
 
         const replyText =
