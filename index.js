@@ -37,11 +37,11 @@ app.post("/webhook", async (req, res) => {
         const t0 = Date.now();
 
         const response = await client.responses.create({
-          model: "gpt-5-mini",
+          model: "gpt-6.1-terra",
           instructions: INSTRUCTIONS,
           input: userText,
           max_output_tokens: 50,
-          reasoning: { effort: "minimal" },
+          reasoning: { effort: "none" },
         });
 
         const openAiMs = Date.now() - t0;
